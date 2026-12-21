@@ -85,7 +85,7 @@
 //!
 //! ### Making Room
 //! The buffered types of this crate and their `std::io` counterparts, by default, use `Box<[u8]>`
-//! as their buffer types ([`Buffer`](Buffer) is included as well since it is used internally
+//! as their buffer types ([`Buffer`] is included as well since it is used internally
 //! by the other types in this crate).
 //!
 //! When one of these types inserts bytes into its buffer, via `BufRead::fill_buf()` (implicitly
@@ -117,8 +117,8 @@
 //! when there is no more room at the end so that more reads/writes into the buffer can be issued.
 //! This works, and may suit some use-cases where the amount of data left is small and thus copying
 //! it would be inexpensive, but it is non-optimal. However, this option is provided
-//! as the `.make_room()` methods, and is utilized by [`policy::MinBuffered`](policy::MinBuffered)
-//! and [`policy::FlushExact`](policy::FlushExact).
+//! as the `.make_room()` methods, and is utilized by [`policy::MinBuffered`]
+//! and [`policy::FlushExact`].
 //!
 //! ### Ringbuffers / `slice-deque` Feature
 //! Instead of moving data, however, it is also possible to use virtual-memory tricks to
@@ -219,13 +219,13 @@ pub struct BufReader<R, P = StdPolicy>{
 
 impl<R> BufReader<R, StdPolicy> {
     /// Create a new `BufReader` wrapping `inner`, utilizing a buffer of
-    /// default capacity and the default [`ReaderPolicy`](policy::ReaderPolicy).
+    /// default capacity and the default [`ReaderPolicy`].
     pub fn new(inner: R) -> Self {
         Self::with_capacity(DEFAULT_BUF_SIZE, inner)
     }
 
     /// Create a new `BufReader` wrapping `inner`, utilizing a buffer with a capacity
-    /// of *at least* `cap` bytes and the default [`ReaderPolicy`](policy::ReaderPolicy).
+    /// of *at least* `cap` bytes and the default [`ReaderPolicy`].
     ///
     /// The actual capacity of the buffer may vary based on implementation details of the global
     /// allocator.
@@ -289,7 +289,7 @@ impl<R, P> BufReader<R, P> {
         }
     }
 
-    /// Mutate the current [`ReaderPolicy`](policy::ReaderPolicy) in-place.
+    /// Mutate the current [`ReaderPolicy`] in-place.
     ///
     /// If you want to change the type, use `.set_policy()`.
     pub fn policy_mut(&mut self) -> &mut P { &mut self.policy }
@@ -515,13 +515,13 @@ pub struct BufWriter<W: Write, P = StdPolicy> {
 
 impl<W: Write> BufWriter<W> {
     /// Create a new `BufWriter` wrapping `inner` with the default buffer capacity and
-    /// [`WriterPolicy`](policy::WriterPolicy).
+    /// [`WriterPolicy`].
     pub fn new(inner: W) -> Self {
         Self::with_buffer(Buffer::new(), inner)
     }
 
     /// Create a new `BufWriter` wrapping `inner`, utilizing a buffer with a capacity
-    /// of *at least* `cap` bytes and the default [`WriterPolicy`](policy::WriterPolicy).
+    /// of *at least* `cap` bytes and the default [`WriterPolicy`].
     ///
     /// The actual capacity of the buffer may vary based on implementation details of the global
     /// allocator.
@@ -530,7 +530,7 @@ impl<W: Write> BufWriter<W> {
     }
 
     /// Create a new `BufWriter` wrapping `inner`, utilizing a ringbuffer with the default
-    /// capacity and [`WriterPolicy`](policy::WriterPolicy).
+    /// capacity and [`WriterPolicy`].
     ///
     /// A ringbuffer never has to move data to make room; consuming bytes from the head
     /// simultaneously makes room at the tail. This is useful in conjunction with a policy like
@@ -547,7 +547,7 @@ impl<W: Write> BufWriter<W> {
     }
 
     /// Create a new `BufWriter` wrapping `inner`, utilizing a ringbuffer with *at least* `cap`
-    /// capacity and the default [`WriterPolicy`](policy::WriterPolicy).
+    /// capacity and the default [`WriterPolicy`].
     ///
     /// A ringbuffer never has to move data to make room; consuming bytes from the head
     /// simultaneously makes room at the tail. This is useful in conjunction with a policy like
@@ -563,8 +563,8 @@ impl<W: Write> BufWriter<W> {
         Self::with_buffer(Buffer::with_capacity_ringbuf(cap), inner)
     }
 
-    /// Create a new `BufWriter` wrapping `inner`, utilizing the existing [`Buffer`](Buffer)
-    /// instance and the default [`WriterPolicy`](policy::WriterPolicy).
+    /// Create a new `BufWriter` wrapping `inner`, utilizing the existing [`Buffer`]
+    /// instance and the default [`WriterPolicy`].
     ///
     /// ### Note
     /// Does **not** clear the buffer first! If there is data already in the buffer
@@ -577,7 +577,7 @@ impl<W: Write> BufWriter<W> {
 }
 
 impl<W: Write, P> BufWriter<W, P> {
-    /// Set a new [`WriterPolicy`](policy::WriterPolicy), returning the transformed type.
+    /// Set a new [`WriterPolicy`], returning the transformed type.
     pub fn set_policy<P_: WriterPolicy>(self, policy: P_) -> BufWriter<W, P_> {
         let panicked = self.panicked;
         let (inner, buf) = self.into_inner_();
@@ -587,7 +587,7 @@ impl<W: Write, P> BufWriter<W, P> {
         }
     }
 
-    /// Mutate the current [`WriterPolicy`](policy::WriterPolicy).
+    /// Mutate the current [`WriterPolicy`].
     pub fn policy_mut(&mut self) -> &mut P {
         &mut self.policy
     }
@@ -730,7 +730,7 @@ impl<W: Write + fmt::Debug, P: fmt::Debug> fmt::Debug for BufWriter<W, P> {
 /// Attempt to flush the buffer to the underlying writer.
 ///
 /// If an error occurs, the thread-local handler is invoked, if one was previously
-/// set by [`set_drop_err_handler`](set_drop_err_handler) for this thread.
+/// set by [`set_drop_err_handler`] for this thread.
 impl<W: Write, P> Drop for BufWriter<W, P> {
     fn drop(&mut self) {
         if !self.panicked {
@@ -748,8 +748,8 @@ impl<W: Write, P> Drop for BufWriter<W, P> {
 /// A drop-in replacement for `std::io::LineWriter` with more functionality.
 ///
 /// This is, in fact, only a thin wrapper around
-/// [`BufWriter`](BufWriter)`<W, `[`policy::FlushOnNewline`](policy::FlushOnNewline)`>`, which
-/// demonstrates the power of custom [`WriterPolicy`](policy::WriterPolicy) implementations.
+/// [`BufWriter`]`<W, `[`policy::FlushOnNewline`]`>`, which
+/// demonstrates the power of custom [`WriterPolicy`] implementations.
 pub struct LineWriter<W: Write>(BufWriter<W, FlushOnNewline>);
 
 impl<W: Write> LineWriter<W> {
