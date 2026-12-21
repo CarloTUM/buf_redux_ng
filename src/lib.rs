@@ -1059,7 +1059,7 @@ impl Buffer {
         }
 
         let read = {
-            let mut buf = unsafe { self.buf.write_buf() };
+            let buf = unsafe { self.buf.write_buf() };
             rdr.read(buf)?
         };
 
@@ -1077,7 +1077,7 @@ impl Buffer {
     /// space, this returns 0.
     pub fn copy_from_slice(&mut self, src: &[u8]) -> usize {
         let len = unsafe {
-            let mut buf = self.buf.write_buf();
+            let buf = self.buf.write_buf();
             let len = cmp::min(buf.len(), src.len());
             buf[..len].copy_from_slice(&src[..len]);
             len
@@ -1098,7 +1098,7 @@ impl Buffer {
     /// If the count returned by `wrt.write()` would cause the head cursor to overflow or pass
     /// the tail cursor if added to it.
     pub fn write_to<W: Write + ?Sized>(&mut self, wrt: &mut W) -> io::Result<usize> {
-        if self.len() == 0 {
+        if self.is_empty() {
             return Ok(0);
         }
 
@@ -1114,7 +1114,7 @@ impl Buffer {
     /// If the count returned by `wrt.write()` would cause the head cursor to overflow or pass
     /// the tail cursor if added to it.
     pub fn write_max<W: Write + ?Sized>(&mut self, mut max: usize, wrt: &mut W) -> io::Result<()> {
-        while self.len() > 0 && max > 0 {
+        while !self.is_empty() && max > 0 {
             let len = cmp::min(self.len(), max);
             let n = match wrt.write(&self.buf()[..len]) {
                 Ok(0) => return Err(io::Error::new(io::ErrorKind::WriteZero,
@@ -1137,7 +1137,7 @@ impl Buffer {
     /// ### Panics
     /// If `self.write_to(wrt)` panics.
     pub fn write_all<W: Write + ?Sized>(&mut self, wrt: &mut W) -> io::Result<()> {
-        while self.len() > 0 {
+        while !self.is_empty() {
             match self.write_to(wrt) {
                 Ok(0) => return Err(io::Error::new(io::ErrorKind::WriteZero,
                                                    "Buffer::write_all() got zero-sized write")),
@@ -1237,7 +1237,7 @@ impl<R: Read> Read for Unbuffer<R> {
         if let Some(ref mut buf) = self.buf.as_mut() {
             let read = buf.copy_to_slice(out);
 
-            if out.len() != 0 && read != 0 {
+            if !out.is_empty() && read != 0 {
                 return Ok(read);
             }
         }
